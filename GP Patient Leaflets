@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GP Patient Leaflets – UK Primary Care Resource</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --nhs-blue:    #005eb8;
+      --nhs-dark:    #003d7a;
+      --nhs-light:   #d0e8f7;
+      --accent:      #007f3b;
+      --accent-lt:   #e8f5ee;
+      --warn:        #da291c;
+      --bg:          #f4f7fb;
+      --card-bg:     #ffffff;
+      --text:        #1a1a1a;
+      --muted:       #555e6d;
+      --border:      #d8e2ef;
+      --radius:      10px;
+      --shadow:      0 2px 10px rgba(0,0,0,.08);
+    }
+
+    body {
+      font-family: "Frutiger", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--nhs-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Header ── */
+    header {
+      background: var(--nhs-blue);
+      color: #fff;
+      padding: 0;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 24px 14px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nhs-logo {
+      background: #fff;
+      color: var(--nhs-blue);
+      font-weight: 900;
+      font-size: 1.35rem;
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .header-text p {
+      font-size: 0.85rem;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    /* ── Disclaimer banner ── */
+    .disclaimer {
+      background: #fff4cc;
+      border-left: 5px solid #f5a623;
+      padding: 10px 24px;
+      font-size: 0.82rem;
+      color: #5a4000;
+      text-align: center;
+    }
+
+    /* ── Search ── */
+    .search-section {
+      background: var(--nhs-dark);
+      padding: 22px 24px;
+    }
+
+    .search-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .search-wrap label {
+      display: block;
+      color: #fff;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 14px 48px 14px 18px;
+      border: 3px solid transparent;
+      border-radius: 6px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .search-wrap input:focus { border-color: #ffd700; }
+
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      font-size: 1.1rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #search-count {
+      color: #c8e6ff;
+      font-size: 0.8rem;
+      margin-top: 8px;
+      min-height: 1.2em;
+      text-align: center;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ── Category grid ── */
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    /* ── Category card ── */
+    .cat-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: box-shadow .2s;
+    }
+
+    .cat-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,.14); }
+
+    .cat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cat-icon { font-size: 1.6rem; flex-shrink: 0; }
+
+    .cat-title {
+      flex: 1;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--nhs-dark);
+    }
+
+    .cat-count {
+      background: var(--nhs-light);
+      color: var(--nhs-blue);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .cat-toggle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: transform .25s;
+    }
+
+    .cat-card.open .cat-toggle { transform: rotate(180deg); }
+
+    /* colour stripe per category */
+    .cat-card[data-cat="respiratory"]  .cat-header { border-left: 5px solid #4fc3f7; }
+    .cat-card[data-cat="cardiovascular"] .cat-header { border-left: 5px solid #ef5350; }
+    .cat-card[data-cat="mental-health"]  .cat-header { border-left: 5px solid #ab47bc; }
+    .cat-card[data-cat="musculoskeletal"] .cat-header { border-left: 5px solid #ff8a65; }
+    .cat-card[data-cat="gastrointestinal"] .cat-header { border-left: 5px solid #66bb6a; }
+    .cat-card[data-cat="dermatology"]  .cat-header { border-left: 5px solid #ffa726; }
+    .cat-card[data-cat="endocrine"]    .cat-header { border-left: 5px solid #26c6da; }
+    .cat-card[data-cat="neurology"]    .cat-header { border-left: 5px solid #7e57c2; }
+    .cat-card[data-cat="ent"]          .cat-header { border-left: 5px solid #29b6f6; }
+    .cat-card[data-cat="urology"]      .cat-header { border-left: 5px solid #8d6e63; }
+    .cat-card[data-cat="womens"]       .cat-header { border-left: 5px solid #ec407a; }
+    .cat-card[data-cat="eyes"]         .cat-header { border-left: 5px solid #26a69a; }
+    .cat-card[data-cat="infections"]   .cat-header { border-left: 5px solid #d4e157; }
+    .cat-card[data-cat="paediatrics"]  .cat-header { border-left: 5px solid #ffca28; }
+    .cat-card[data-cat="sexual-health"] .cat-header { border-left: 5px solid #f06292; }
+    .cat-card[data-cat="cancer"]       .cat-header { border-left: 5px solid #b71c1c; }
+
+    /* ── Condition list ── */
+    .condition-list {
+      display: none;
+      padding: 6px 18px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cat-card.open .condition-list { display: block; }
+
+    .condition-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f0f3f7;
+    }
+
+    .condition-item:last-child { border-bottom: none; }
+
+    .condition-name {
+      flex: 1;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .condition-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .src-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: opacity .15s;
+    }
+    .src-badge:hover { opacity: .8; text-decoration: none; }
+
+    .src-nhs    { background: var(--nhs-blue); color: #fff; }
+    .src-nice   { background: #007f3b; color: #fff; }
+    .src-patient { background: #6d2077; color: #fff; }
+    .src-bad    { background: #e07b00; color: #fff; }
+    .src-mind   { background: #f3a622; color: #fff; }
+    .src-bhf    { background: #c8102e; color: #fff; }
+    .src-diabetes { background: #0066cc; color: #fff; }
+    .src-arthritis { background: #0a7c5c; color: #fff; }
+    .src-bs     { background: #1565c0; color: #fff; }
+    .src-rcgp   { background: #003865; color: #fff; }
+    .src-bashh  { background: #6a1b9a; color: #fff; }
+    .src-pcds   { background: #bf360c; color: #fff; }
+    .src-bnf    { background: #37474f; color: #fff; }
+    .src-macmillan { background: #2e7d32; color: #fff; }
+    .src-scope  { background: #00695c; color: #fff; }
+
+    /* ── Hidden by search ── */
+    .condition-item.hidden { display: none; }
+    .cat-card.search-hidden { display: none; }
+
+    /* ── No results ── */
+    #no-results {
+      display: none;
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 0;
+      font-size: 1rem;
+    }
+
+    /* ── Source key ── */
+    .source-key {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .source-key h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--nhs-dark);
+      margin-bottom: 12px;
+    }
+
+    .key-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--nhs-dark);
+      color: #c8dff0;
+      text-align: center;
+      padding: 20px 24px;
+      font-size: 0.8rem;
+      line-height: 1.7;
+    }
+
+    footer a { color: #a8d0f0; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .header-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .categories { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <div class="header-inner">
+    <div class="nhs-logo">NHS</div>
+    <div class="header-text">
+      <h1>GP Patient Information Leaflets</h1>
+      <p>UK Primary Care Resource — links to trusted, evidence-based patient information</p>
+    </div>
+  </div>
+</header>
+
+<div class="disclaimer">
+  ⚠️ This page links to external resources from recognised UK health bodies. It is intended as a signposting tool only.
+  Always direct patients to seek advice from a qualified clinician for personal medical decisions.
+</div>
+
+<!-- ══════════════ SEARCH ══════════════ -->
+<div class="search-section">
+  <div class="search-wrap">
+    <label for="search-input">🔍 Search conditions or symptoms</label>
+    <input
+      type="search"
+      id="search-input"
+      placeholder="e.g. asthma, back pain, eczema, anxiety…"
+      autocomplete="off"
+      aria-label="Search conditions"
+    />
+    <span class="search-icon">⌕</span>
+    <div id="search-count"></div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main>
+
+  <!-- Source key -->
+  <div class="source-key">
+    <h2>📚 Source Key</h2>
+    <div class="key-grid">
+      <span class="src-badge src-nhs">NHS</span>
+      <span class="src-badge src-nice">NICE</span>
+      <span class="src-badge src-patient">Patient.info</span>
+      <span class="src-badge src-bad">BAD</span>
+      <span class="src-badge src-mind">Mind</span>
+      <span class="src-badge src-bhf">BHF</span>
+      <span class="src-badge src-diabetes">Diabetes UK</span>
+      <span class="src-badge src-arthritis">Versus Arthritis</span>
+      <span class="src-badge src-bs">British Society</span>
+      <span class="src-badge src-bashh">BASHH</span>
+      <span class="src-badge src-macmillan">Macmillan</span>
+      <span class="src-badge src-bnf">BNF</span>
+      <span class="src-badge src-scope">Scope</span>
+    </div>
+  </div>
+
+  <div id="no-results">No conditions match your search. Try a different term.</div>
+
+  <!-- ══════ CATEGORIES ══════ -->
+  <div class="categories" id="categories">
+
+
+    <!-- ── 1. RESPIRATORY ── -->
+    <div class="cat-card open" data-cat="respiratory">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🫁</span>
+        <span class="cat-title">Respiratory</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="asthma wheeze breathless inhaler">
+          <div>
+            <div class="condition-name">Asthma</div>
+            <div class="condition-desc">Chronic airway inflammation causing wheeze, cough and breathlessness</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/asthma/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng80/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/chest-lungs/asthma)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="COPD chronic obstructive pulmonary emphysema bronchitis breathless">
+          <div>
+            <div class="condition-name">COPD</div>
+            <div class="condition-desc">Chronic obstructive pulmonary disease — emphysema and chronic bronchitis</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/chronic-obstructive-pulmonary-disease-copd/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng115/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/chest-lungs/chronic-obstructive-pulmonary-disease-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="pneumonia chest infection lung fever cough">
+          <div>
+            <div class="condition-name">Pneumonia</div>
+            <div class="condition-desc">Infection causing inflammation of lung tissue</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/pneumonia/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/chest-lungs/pneumonia-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="bronchitis acute cough chest infection">
+          <div>
+            <div class="condition-name">Acute Bronchitis</div>
+            <div class="condition-desc">Short-term airway inflammation, usually viral</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/bronchitis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/chest-lungs/acute-bronchitis)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="hay fever allergic rhinitis pollen sneezing">
+          <div>
+            <div class="condition-name">Hay Fever (Allergic Rhinitis)</div>
+            <div class="condition-desc">Pollen allergy causing sneezing, runny nose and itchy eyes</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/hay-fever/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/allergies-blood-immune/allergic-rhinitis-hay-fever)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="sleep apnoea snoring breathing sleep">
+          <div>
+            <div class="condition-name">Obstructive Sleep Apnoea</div>
+            <div class="condition-desc">Repeated upper airway collapse during sleep causing snoring and daytime sleepiness</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/sleep-apnoea/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/chest-lungs/obstructive-sleep-apnoea)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="pulmonary embolism blood clot PE lung DVT">
+          <div>
+            <div class="condition-name">Pulmonary Embolism</div>
+            <div class="condition-desc">Blood clot in the lungs — a medical emergency</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/pulmonary-embolism/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/heart-health/deep-vein-thrombosis-leaflet/pulmonary-embolism)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /respiratory -->
+
+
+    <!-- ── 2. CARDIOVASCULAR ── -->
+    <div class="cat-card open" data-cat="cardiovascular">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">❤️</span>
+        <span class="cat-title">Cardiovascular</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="hypertension high blood pressure heart">
+          <div>
+            <div class="condition-name">Hypertension (High Blood Pressure)</div>
+            <div class="condition-desc">Persistently elevated blood pressure increasing cardiovascular risk</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/high-blood-pressure-hypertension/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng136/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-bhf" href="[bhf.org.uk](https://www.bhf.org.uk/informationsupport/conditions/high-blood-pressure)" target="_blank" rel="noopener">BHF</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="heart failure cardiac failure breathless oedema swelling">
+          <div>
+            <div class="condition-name">Heart Failure</div>
+            <div class="condition-desc">The heart cannot pump blood effectively, causing breathlessness and fluid retention</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/heart-failure/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bhf" href="[bhf.org.uk](https://www.bhf.org.uk/informationsupport/conditions/heart-failure)" target="_blank" rel="noopener">BHF</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/heart-health/heart-failure)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="coronary artery disease angina chest pain ischaemic heart">
+          <div>
+            <div class="condition-name">Coronary Artery Disease / Angina</div>
+            <div class="condition-desc">Narrowed coronary arteries causing chest pain on exertion</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/angina/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bhf" href="[bhf.org.uk](https://www.bhf.org.uk/informationsupport/conditions/angina)" target="_blank" rel="noopener">BHF</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/cg126/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="atrial fibrillation AF arrhythmia irregular heart beat">
+          <div>
+            <div class="condition-name">Atrial Fibrillation (AF)</div>
+            <div class="condition-desc">Irregular heart rhythm increasing stroke risk</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/atrial-fibrillation/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bhf" href="[bhf.org.uk](https://www.bhf.org.uk/informationsupport/conditions/atrial-fibrillation)" target="_blank" rel="noopener">BHF</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng196/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="stroke TIA transient ischaemic attack brain FAST">
+          <div>
+            <div class="condition-name">Stroke & TIA</div>
+            <div class="condition-desc">Sudden interruption of blood supply to the brain</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/stroke/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/brain-nerves/stroke)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="DVT deep vein thrombosis clot leg swelling">
+          <div>
+            <div class="condition-name">Deep Vein Thrombosis (DVT)</div>
+            <div class="condition-desc">Blood clot in a deep vein, usually the leg</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/heart-health/deep-vein-thrombosis-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="high cholesterol lipids hyperlipidaemia statins">
+          <div>
+            <div class="condition-name">High Cholesterol</div>
+            <div class="condition-desc">Elevated blood lipids increasing cardiovascular risk</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/high-cholesterol/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bhf" href="[bhf.org.uk](https://www.bhf.org.uk/informationsupport/risk-factors/high-cholesterol)" target="_blank" rel="noopener">BHF</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/heart-health/high-cholesterol-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="peripheral arterial disease PAD circulation leg claudication">
+          <div>
+            <div class="condition-name">Peripheral Arterial Disease</div>
+            <div class="condition-desc">Narrowed arteries reducing blood flow to the limbs</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/peripheral-arterial-disease-pad/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/heart-health/peripheral-arterial-disease)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /cardiovascular -->
+
+
+    <!-- ── 3. MENTAL HEALTH ── -->
+    <div class="cat-card open" data-cat="mental-health">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🧠</span>
+        <span class="cat-title">Mental Health</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="depression low mood sad antidepressant">
+          <div>
+            <div class="condition-name">Depression</div>
+            <div class="condition-desc">Persistent low mood affecting daily functioning</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/mental-health/conditions/depression-in-adults/overview/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng222/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-mind" href="[mind.org.uk](https://www.mind.org.uk/information-support/types-of-mental-health-problems/depression/)" target="_blank" rel="noopener">Mind</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="anxiety generalised GAD worry panic">
+          <div>
+            <div class="condition-name">Generalised Anxiety Disorder (GAD)</div>
+            <div class="condition-desc">Excessive worry and anxiety about everyday matters</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/mental-health/conditions/generalised-anxiety-disorder/overview/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/cg113/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-mind" href="[mind.org.uk](https://www.mind.org.uk/information-support/types-of-mental-health-problems/anxiety-and-panic-attacks/)" target="_blank" rel="noopener">Mind</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="panic attacks panic disorder anxiety palpitations">
+          <div>
+            <div class="condition-name">Panic Disorder</div>
+            <div class="condition-desc">Recurrent sudden episodes of intense fear with physical symptoms</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/mental-health/conditions/panic-disorder/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-mind" href="[mind.org.uk](https://www.mind.org.uk/information-support/types-of-mental-health-problems/anxiety-and-panic-attacks/panic-attacks/)" target="_blank" rel="noopener">Mind</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="PTSD post traumatic stress trauma flashback">
+          <div>
+            <div class="condition-name">PTSD</div>
+            <div class="condition-desc">Post-traumatic stress disorder following traumatic events</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/mental-health/conditions/post-traumatic-stress-disorder-ptsd/overview/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-mind" href="[mind.org.uk](https://www.mind.org.uk/information-support/types-of-mental-health-problems/post-traumatic-stress-disorder-ptsd/)" target="_blank" rel="noopener">Mind</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="OCD obsessive compulsive disorder intrusive thoughts">
+          <div>
+            <div class="condition-name">OCD</div>
+            <div class="condition-desc">Obsessive-compulsive disorder — intrusive thoughts and repetitive behaviours</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/mental-health/conditions/obsessive-compulsive-disorder-ocd/overview/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-mind" href="[mind.org.uk](https://www.mind.org.uk/information-support/types-of-mental-health-problems/obsessive-compulsive-disorder-ocd/)" target="_blank" rel="noopener">Mind</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="bipolar mood disorder mania">
+          <div>
+            <div class="condition-name">Bipolar Disorder</div>
+            <div class="condition-desc">Episodes of mania and depression affecting mood and energy</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/mental-health/conditions/bipolar-disorder/overview/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-mind" href="[mind.org.uk](https://www.mind.org.uk/information-support/types-of-mental-health-problems/bipolar-disorder/)" target="_blank" rel="noopener">Mind</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="schizophrenia psychosis hallucination delusion">
+          <div>
+            <div class="condition-name">Schizophrenia & Psychosis</div>
+            <div class="condition-desc">Disorders affecting how a person thinks, feels and behaves</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/mental-health/conditions/schizophrenia/overview/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-mind" href="[mind.org.uk](https://www.mind.org.uk/information-support/types-of-mental-health-problems/schizophrenia/)" target="_blank" rel="noopener">Mind</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="eating disorder anorexia bulimia binge eating">
+          <div>
+            <div class="condition-name">Eating Disorders</div>
+            <div class="condition-desc">Includes anorexia, bulimia and binge eating disorder</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/eating-disorders/overview/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng69/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /mental-health -->
+
+
+    <!-- ── 4. MUSCULOSKELETAL ── -->
+    <div class="cat-card open" data-cat="musculoskeletal">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🦴</span>
+        <span class="cat-title">Musculoskeletal</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="back pain lower back lumbar sciatica">
+          <div>
+            <div class="condition-name">Low Back Pain</div>
+            <div class="condition-desc">The most common reason for GP consultation worldwide</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/back-pain/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng59/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/bones-joints-muscles/back-and-spine-pain/low-back-pain)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="osteoarthritis OA joint wear tear knee hip">
+          <div>
+            <div class="condition-name">Osteoarthritis</div>
+            <div class="condition-desc">Degenerative joint disease causing pain and stiffness</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/osteoarthritis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-arthritis" href="[versusarthritis.org](https://versusarthritis.org/about-arthritis/conditions/osteoarthritis/)" target="_blank" rel="noopener">Versus Arthritis</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng226/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="rheumatoid arthritis RA autoimmune joints swollen">
+          <div>
+            <div class="condition-name">Rheumatoid Arthritis</div>
+            <div class="condition-desc">Autoimmune inflammatory arthritis affecting joints</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/rheumatoid-arthritis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-arthritis" href="[versusarthritis.org](https://versusarthritis.org/about-arthritis/conditions/rheumatoid-arthritis/)" target="_blank" rel="noopener">Versus Arthritis</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng100/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="gout uric acid joint toe painful">
+          <div>
+            <div class="condition-name">Gout</div>
+            <div class="condition-desc">Uric acid crystal deposition causing acute joint inflammation</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/gout/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-arthritis" href="[versusarthritis.org](https://versusarthritis.org/about-arthritis/conditions/gout/)" target="_blank" rel="noopener">Versus Arthritis</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/bones-joints-muscles/gout-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="osteoporosis bone density fracture frailty">
+          <div>
+            <div class="condition-name">Osteoporosis</div>
+            <div class="condition-desc">Reduced bone density increasing fracture risk</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/osteoporosis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng187/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/bones-joints-muscles/osteoporosis-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="fibromyalgia widespread pain fatigue tender">
+          <div>
+            <div class="condition-name">Fibromyalgia</div>
+            <div class="condition-desc">Widespread musculoskeletal pain with fatigue and tenderness</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/fibromyalgia/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/bones-joints-muscles/fibromyalgia-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="neck pain cervical spine shoulder">
+          <div>
+            <div class="condition-name">Neck Pain</div>
+            <div class="condition-desc">Pain and stiffness in the cervical spine</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/neck-pain-and-stiff-neck/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/bones-joints-muscles/back-and-spine-pain/neck-pain)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="carpal tunnel wrist hand tingling numbness">
+          <div>
+            <div class="condition-name">Carpal Tunnel Syndrome</div>
+            <div class="condition-desc">Compression of the median nerve at the wrist causing hand tingling</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/carpal-tunnel-syndrome/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/bones-joints-muscles/carpal-tunnel-syndrome-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /musculoskeletal -->
+
+
+    <!-- ── 5. GASTROINTESTINAL ── -->
+    <div class="cat-card open" data-cat="gastrointestinal">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🫃</span>
+        <span class="cat-title">Gastrointestinal</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="IBS irritable bowel syndrome bloating diarrhoea constipation cramps">
+          <div>
+            <div class="condition-name">Irritable Bowel Syndrome (IBS)</div>
+            <div class="condition-desc">Functional gut disorder causing bloating, altered bowel habit and abdominal pain</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/irritable-bowel-syndrome-ibs/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng212/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/digestive-health/irritable-bowel-syndrome)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="GORD reflux heartburn indigestion oesophagus">
+          <div>
+            <div class="condition-name">GORD / Acid Reflux</div>
+            <div class="condition-desc">Gastro-oesophageal reflux disease causing heartburn</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/heartburn-and-acid-reflux/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/digestive-health/acid-reflux-oesophagitis-heartburn)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="peptic ulcer stomach gastric duodenal H pylori">
+          <div>
+            <div class="condition-name">Peptic Ulcer Disease</div>
+            <div class="condition-desc">Sores in the stomach or duodenal lining, often from H. pylori</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/stomach-ulcer/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/digestive-health/stomach-ulcer-gastric-ulcer)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="Crohn's disease IBD inflammatory bowel diarrhoea blood">
+          <div>
+            <div class="condition-name">Crohn's Disease</div>
+            <div class="condition-desc">Chronic inflammatory bowel disease affecting the GI tract</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/crohns-disease/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng129/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/digestive-health/crohns-disease-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="ulcerative colitis UC IBD bowel inflammation blood stool">
+          <div>
+            <div class="condition-name">Ulcerative Colitis</div>
+            <div class="condition-desc">Chronic colonic inflammation causing bloody diarrhoea</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/ulcerative-colitis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng130/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="coeliac disease gluten wheat intolerance">
+          <div>
+            <div class="condition-name">Coeliac Disease</div>
+            <div class="condition-desc">Immune reaction to gluten damaging the small intestine</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/coeliac-disease/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng20/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/digestive-health/coeliac-disease-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="haemorrhoids piles rectal bleeding anal">
+          <div>
+            <div class="condition-name">Haemorrhoids (Piles)</div>
+            <div class="condition-desc">Swollen veins in the anal canal causing bleeding and discomfort</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/haemorrhoids-piles/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/digestive-health/haemorrhoids-piles)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="diverticular diverticulosis diverticulitis bowel colon">
+          <div>
+            <div class="condition-name">Diverticular Disease</div>
+            <div class="condition-desc">Pouches in the colon wall that can become inflamed</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/diverticular-disease-and-diverticulitis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/digestive-health/diverticular-disease)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /gastrointestinal -->
+
+
+    <!-- ── 6. DERMATOLOGY ── -->
+    <div class="cat-card open" data-cat="dermatology">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🧴</span>
+        <span class="cat-title">Dermatology</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="eczema atopic dermatitis itchy skin rash">
+          <div>
+            <div class="condition-name">Eczema (Atopic Dermatitis)</div>
+            <div class="condition-desc">Chronic itchy, inflamed skin condition</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/atopic-eczema/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bad" href="[bad.org.uk](https://www.bad.org.uk/pils/atopic-eczema/)" target="_blank" rel="noopener">BAD</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng190/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="psoriasis plaques scaly skin silvery">
+          <div>
+            <div class="condition-name">Psoriasis</div>
+            <div class="condition-desc">Chronic autoimmune skin condition with scaly, red plaques</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/psoriasis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bad" href="[bad.org.uk](https://www.bad.org.uk/pils/psoriasis/)" target="_blank" rel="noopener">BAD</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/cg153/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="acne spots pimples sebaceous skin teenager">
+          <div>
+            <div class="condition-name">Acne Vulgaris</div>
+            <div class="condition-desc">Common inflammatory skin condition with spots and comedones</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/acne/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bad" href="[bad.org.uk](https://www.bad.org.uk/pils/acne/)" target="_blank" rel="noopener">BAD</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng198/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="rosacea redness facial flush vascular">
+          <div>
+            <div class="condition-name">Rosacea</div>
+            <div class="condition-desc">Chronic facial redness and flushing</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/rosacea/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bad" href="[bad.org.uk](https://www.bad.org.uk/pils/rosacea/)" target="_blank" rel="noopener">BAD</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="urticaria hives allergy rash itching wheals">
+          <div>
+            <div class="condition-name">Urticaria (Hives)</div>
+            <div class="condition-desc">Itchy, raised wheals on the skin, often allergic in origin</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/hives/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bad" href="[bad.org.uk](https://www.bad.org.uk/pils/urticaria-hives/)" target="_blank" rel="noopener">BAD</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/skin-conditions/urticaria)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="tinea fungal ringworm athlete foot candida">
+          <div>
+            <div class="condition-name">Fungal Skin Infections</div>
+            <div class="condition-desc">Includes ringworm, athlete's foot and candidal infections</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/ringworm/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/skin-conditions/fungal-skin-infections)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="cellulitis skin infection bacterial red warm swollen">
+          <div>
+            <div class="condition-name">Cellulitis</div>
+            <div class="condition-desc">Bacterial skin and soft tissue infection</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/cellulitis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/skin-conditions/cellulitis-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="alopecia hair loss bald scalp">
+          <div>
+            <div class="condition-name">Alopecia</div>
+            <div class="condition-desc">Patchy or diffuse hair loss</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/alopecia/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bad" href="[bad.org.uk](https://www.bad.org.uk/pils/alopecia-areata/)" target="_blank" rel="noopener">BAD</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="shingles herpes zoster chickenpox rash pain blisters">
+          <div>
+            <div class="condition-name">Shingles (Herpes Zoster)</div>
+            <div class="condition-desc">Reactivation of chickenpox virus causing painful blistering rash</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/shingles/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/skin-conditions/shingles-herpes-zoster)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /dermatology -->
+
+
+    <!-- ── 7. ENDOCRINE & METABOLIC ── -->
+    <div class="cat-card open" data-cat="endocrine">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">⚗️</span>
+        <span class="cat-title">Endocrine & Metabolic</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="type 2 diabetes blood sugar glucose insulin">
+          <div>
+            <div class="condition-name">Type 2 Diabetes</div>
+            <div class="condition-desc">Insulin resistance causing elevated blood glucose</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/type-2-diabetes/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng28/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-diabetes" href="[diabetes.org.uk](https://www.diabetes.org.uk/diabetes-the-basics/types-of-diabetes/type-2)" target="_blank" rel="noopener">Diabetes UK</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="type 1 diabetes insulin autoimmune juvenile">
+          <div>
+            <div class="condition-name">Type 1 Diabetes</div>
+            <div class="condition-desc">Autoimmune destruction of insulin-producing beta cells</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/type-1-diabetes/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-diabetes" href="[diabetes.org.uk](https://www.diabetes.org.uk/diabetes-the-basics/types-of-diabetes/type-1)" target="_blank" rel="noopener">Diabetes UK</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="hypothyroidism underactive thyroid levothyroxine fatigue weight">
+          <div>
+            <div class="condition-name">Hypothyroidism (Underactive Thyroid)</div>
+            <div class="condition-desc">Insufficient thyroid hormone production</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/hormonal-and-metabolic/thyroid-disorders/underactive-thyroid-hypothyroidism)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="hyperthyroidism overactive thyroid Graves weight loss palpitations">
+          <div>
+            <div class="condition-name">Hyperthyroidism (Overactive Thyroid)</div>
+            <div class="condition-desc">Excess thyroid hormone causing weight loss, palpitations and anxiety</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/overactive-thyroid-hyperthyroidism/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/hormonal-and-metabolic/thyroid-disorders/overactive-thyroid-hyperthyroidism)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="obesity weight BMI overweight metabolic syndrome">
+          <div>
+            <div class="condition-name">Obesity</div>
+            <div class="condition-desc">Excess body fat associated with significant health risks</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/obesity/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/cg189/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="PCOS polycystic ovary syndrome hormonal periods infertility">
+          <div>
+            <div class="condition-name">PCOS</div>
+            <div class="condition-desc">Polycystic ovary syndrome — hormonal disorder affecting the ovaries</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/womens-health/polycystic-ovary-syndrome-pcos)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /endocrine -->
+
+
+    <!-- ── 8. NEUROLOGY ── -->
+    <div class="cat-card open" data-cat="neurology">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🧬</span>
+        <span class="cat-title">Neurology</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="migraine headache aura nausea">
+          <div>
+            <div class="condition-name">Migraine</div>
+            <div class="condition-desc">Recurrent severe headaches, often with nausea and visual aura</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/migraine/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/cg150/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/brain-nerves/migraine)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="epilepsy seizure fit convulsion anticonvulsant">
+          <div>
+            <div class="condition-name">Epilepsy</div>
+            <div class="condition-desc">Recurrent unprovoked seizures due to abnormal electrical brain activity</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/epilepsy/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng217/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/brain-nerves/epilepsy-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="Parkinson's disease tremor rigidity movement dopamine">
+          <div>
+            <div class="condition-name">Parkinson's Disease</div>
+            <div class="condition-desc">Progressive movement disorder due to dopaminergic neuron loss</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/parkinsons-disease/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng71/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/brain-nerves/parkinson-s-disease-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="dementia Alzheimer's memory cognitive decline">
+          <div>
+            <div class="condition-name">Dementia & Alzheimer's Disease</div>
+            <div class="condition-desc">Progressive decline in memory and cognitive function</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/dementia/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng97/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/brain-nerves/dementia-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="multiple sclerosis MS nerve demyelinating fatigue">
+          <div>
+            <div class="condition-name">Multiple Sclerosis (MS)</div>
+            <div class="condition-desc">Autoimmune demyelinating disease affecting the CNS</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/multiple-sclerosis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng220/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="tension headache chronic daily head pain">
+          <div>
+            <div class="condition-name">Tension-Type Headache</div>
+            <div class="condition-desc">The most common form of headache — pressing, bilateral head pain</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/headaches/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/brain-nerves/headaches/tension-type-headaches)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /neurology -->
+
+
+    <!-- ── 9. ENT ── -->
+    <div class="cat-card open" data-cat="ent">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">👂</span>
+        <span class="cat-title">Ear, Nose & Throat (ENT)</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="otitis media ear infection middle ear child">
+          <div>
+            <div class="condition-name">Otitis Media (Ear Infection)</div>
+            <div class="condition-desc">Middle ear infection, very common in children</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/ear-infections/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/ears-nose-throat-mouth/ear-problems/middle-ear-infection-otitis-media)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="tinnitus ringing ear buzzing noise">
+          <div>
+            <div class="condition-name">Tinnitus</div>
+            <div class="condition-desc">Persistent ringing, buzzing or humming in the ears</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/tinnitus/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/ears-nose-throat-mouth/ear-problems/tinnitus-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="vertigo dizziness BPPV Meniere's balance">
+          <div>
+            <div class="condition-name">Vertigo & Dizziness</div>
+            <div class="condition-desc">Includes BPPV, vestibular neuritis and Ménière's disease</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/vertigo/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/ears-nose-throat-mouth/ear-problems/vertigo)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="sinusitis sinus nasal congestion facial pain">
+          <div>
+            <div class="condition-name">Sinusitis</div>
+            <div class="condition-desc">Inflammation of the sinus cavities, usually following a viral URTI</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/sinusitis-sinus-infection/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/ears-nose-throat-mouth/sinusitis)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="tonsillitis sore throat pharyngitis streptococcal">
+          <div>
+            <div class="condition-name">Tonsillitis / Sore Throat</div>
+            <div class="condition-desc">Inflammation of the tonsils, often viral or streptococcal</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/tonsillitis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/ears-nose-throat-mouth/sore-throat)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="hearing loss deafness presbycusis wax earwax">
+          <div>
+            <div class="condition-name">Hearing Loss & Earwax</div>
+            <div class="condition-desc">Conductive or sensorineural hearing loss; wax impaction</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/hearing-loss/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/ears-nose-throat-mouth/ear-problems/earwax)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /ent -->
+
+
+    <!-- ── 10. UROLOGY & KIDNEYS ── -->
+    <div class="cat-card open" data-cat="urology">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🫘</span>
+        <span class="cat-title">Urology & Kidneys</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="UTI urinary tract infection cystitis bladder burning">
+          <div>
+            <div class="condition-name">Urinary Tract Infection (UTI)</div>
+            <div class="condition-desc">Bacterial infection of the bladder or urethra</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/urinary-tract-infections-utis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng112/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/infections/urinary-tract-infection-adults)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="chronic kidney disease CKD renal failure eGFR">
+          <div>
+            <div class="condition-name">Chronic Kidney Disease (CKD)</div>
+            <div class="condition-desc">Progressive loss of kidney function over time</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/kidney-disease/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng203/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/kidney-urinary-tract/kidney-conditions/chronic-kidney-disease)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="kidney stones nephrolithiasis renal calculi loin pain">
+          <div>
+            <div class="condition-name">Kidney Stones</div>
+            <div class="condition-desc">Hard deposits forming in the kidneys causing severe loin pain</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/kidney-stones/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/kidney-urinary-tract/kidney-stones-nephrolithiasis)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="BPH benign prostatic hyperplasia prostate enlarged urinary flow">
+          <div>
+            <div class="condition-name">Benign Prostatic Hyperplasia (BPH)</div>
+            <div class="condition-desc">Non-cancerous prostate enlargement causing urinary symptoms</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/benign-prostate-enlargement/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng145/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/mens-health/benign-prostatic-hyperplasia)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="incontinence bladder overactive urge stress leakage">
+          <div>
+            <div class="condition-name">Urinary Incontinence</div>
+            <div class="condition-desc">Involuntary leakage of urine — stress, urge or mixed types</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/urinary-incontinence/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng123/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/kidney-urinary-tract/bladder-conditions/urinary-incontinence)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /urology -->
+
+
+    <!-- ── 11. WOMEN'S HEALTH ── -->
+    <div class="cat-card open" data-cat="womens">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🌸</span>
+        <span class="cat-title">Women's Health</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="menopause perimenopause HRT hot flushes oestrogen">
+          <div>
+            <div class="condition-name">Menopause & HRT</div>
+            <div class="condition-desc">Natural end of menstrual cycles with associated symptoms</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/menopause/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng23/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/womens-health/menopause)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="endometriosis painful periods pelvic pain uterus">
+          <div>
+            <div class="condition-name">Endometriosis</div>
+            <div class="condition-desc">Uterine-like tissue growing outside the uterus causing pelvic pain</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/endometriosis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng73/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/womens-health/endometriosis-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="contraception pill coil IUD IUS family planning">
+          <div>
+            <div class="condition-name">Contraception</div>
+            <div class="condition-desc">Overview of hormonal and non-hormonal contraceptive methods</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/contraception/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/sexual-health/contraception)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="cervical smear test screening HPV colposcopy">
+          <div>
+            <div class="condition-name">Cervical Screening (Smear Test)</div>
+            <div class="condition-desc">NHS screening programme to detect early cervical changes</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/cervical-screening/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/womens-health/cervical-screening)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="heavy menstrual bleeding HMB periods menorrhagia">
+          <div>
+            <div class="condition-name">Heavy Menstrual Bleeding</div>
+            <div class="condition-desc">Excessive menstrual blood loss affecting quality of life</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/heavy-periods/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng88/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="postnatal depression PND anxiety postpartum">
+          <div>
+            <div class="condition-name">Postnatal Depression</div>
+            <div class="condition-desc">Depression arising in the weeks or months after childbirth</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/mental-health/conditions/post-natal-depression/overview/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-mind" href="[mind.org.uk](https://www.mind.org.uk/information-support/types-of-mental-health-problems/postnatal-depression/)" target="_blank" rel="noopener">Mind</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /womens -->
+
+
+    <!-- ── 12. EYES ── -->
+    <div class="cat-card open" data-cat="eyes">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">👁️</span>
+        <span class="cat-title">Eyes (Ophthalmology)</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="glaucoma intraocular pressure optic nerve sight">
+          <div>
+            <div class="condition-name">Glaucoma</div>
+            <div class="condition-desc">Optic nerve damage from raised intraocular pressure</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/glaucoma/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng81/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/eyes/glaucoma-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="conjunctivitis red eye pink eye discharge watery">
+          <div>
+            <div class="condition-name">Conjunctivitis</div>
+            <div class="condition-desc">Inflammation of the conjunctiva — viral, bacterial or allergic</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/conjunctivitis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/eyes/conjunctivitis)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="cataracts cloudy lens vision age-related">
+          <div>
+            <div class="condition-name">Cataracts</div>
+            <div class="condition-desc">Clouding of the eye's lens, most commonly age-related</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/cataracts/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/eyes/cataracts)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="macular degeneration AMD retina central vision">
+          <div>
+            <div class="condition-name">Age-Related Macular Degeneration</div>
+            <div class="condition-desc">Damage to the central retina causing loss of central vision</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/age-related-macular-degeneration-amd/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/eyes/age-related-macular-degeneration)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="dry eyes tear lacrimal keratoconjunctivitis sicca">
+          <div>
+            <div class="condition-name">Dry Eye Syndrome</div>
+            <div class="condition-desc">Insufficient tear production or quality causing eye discomfort</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/dry-eyes/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/eyes/dry-eyes)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /eyes -->
+
+
+    <!-- ── 13. INFECTIONS & IMMUNISATIONS ── -->
+    <div class="cat-card open" data-cat="infections">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🦠</span>
+        <span class="cat-title">Infections & Immunisations</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="COVID coronavirus SARS-CoV-2 long covid">
+          <div>
+            <div class="condition-name">COVID-19 & Long COVID</div>
+            <div class="condition-desc">SARS-CoV-2 infection and its persistent symptoms</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/coronavirus-covid-19/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng188/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="flu influenza vaccine winter illness">
+          <div>
+            <div class="condition-name">Influenza (Flu)</div>
+            <div class="condition-desc">Seasonal viral respiratory illness with fever and myalgia</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/flu/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/infections/flu-leaflet)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="childhood immunisations vaccines schedule MMR BCG">
+          <div>
+            <div class="condition-name">Childhood Immunisations</div>
+            <div class="condition-desc">NHS vaccination schedule for infants and children</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/vaccinations/nhs-vaccinations-and-when-to-have-them/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/childrens-health/childhood-immunisation)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="sepsis blood poisoning infection serious fever">
+          <div>
+            <div class="condition-name">Sepsis</div>
+            <div class="condition-desc">Life-threatening response to infection — recognise and act fast</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/sepsis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/infections/sepsis)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="threadworms pinworms children anal itch">
+          <div>
+            <div class="condition-name">Threadworms</div>
+            <div class="condition-desc">Common intestinal parasites in children causing anal itching</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/threadworms/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/infections/threadworms)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /infections -->
+
+
+    <!-- ── 14. PAEDIATRICS ── -->
+    <div class="cat-card open" data-cat="paediatrics">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🧒</span>
+        <span class="cat-title">Paediatrics</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="ADHD attention deficit hyperactivity disorder child behaviour concentration">
+          <div>
+            <div class="condition-name">ADHD</div>
+            <div class="condition-desc">Attention deficit hyperactivity disorder — inattention and/or hyperactivity</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/attention-deficit-hyperactivity-disorder-adhd/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng87/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="autism ASD spectrum social communication">
+          <div>
+            <div class="condition-name">Autism Spectrum Disorder</div>
+            <div class="condition-desc">Neurodevelopmental condition affecting social communication</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/autism/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/cg128/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="childhood asthma wheeze child inhaler breathless">
+          <div>
+            <div class="condition-name">Childhood Asthma</div>
+            <div class="condition-desc">Asthma management specifically for children</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/asthma/children/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/chest-lungs/asthma/asthma-in-children)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="croup barking cough stridor child larynx">
+          <div>
+            <div class="condition-name">Croup</div>
+            <div class="condition-desc">Viral upper airway infection causing barking cough in young children</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/croup/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/childrens-health/croup)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="febrile convulsion seizure fever child high temperature">
+          <div>
+            <div class="condition-name">Febrile Convulsions</div>
+            <div class="condition-desc">Seizures triggered by a high fever in young children</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/febrile-seizures/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/childrens-health/febrile-convulsions-high-temperature-fits)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="nappy rash diaper dermatitis baby skin">
+          <div>
+            <div class="condition-name">Nappy Rash</div>
+            <div class="condition-desc">Skin irritation in the nappy area, very common in infants</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/nappy-rash/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/childrens-health/nappy-rash)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /paediatrics -->
+
+
+    <!-- ── 15. SEXUAL HEALTH ── -->
+    <div class="cat-card open" data-cat="sexual-health">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🎗️</span>
+        <span class="cat-title">Sexual Health</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="STI STD sexually transmitted infection chlamydia gonorrhoea syphilis">
+          <div>
+            <div class="condition-name">STI Overview</div>
+            <div class="condition-desc">Common sexually transmitted infections — chlamydia, gonorrhoea, syphilis</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/sexually-transmitted-infections-stis/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bashh" href="[bashh.org](https://www.bashh.org/resources/resources-for-patients/)" target="_blank" rel="noopener">BASHH</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/sexual-health/stis-and-stds)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="HIV AIDS antiretroviral treatment PrEP">
+          <div>
+            <div class="condition-name">HIV</div>
+            <div class="condition-desc">Human immunodeficiency virus — treatment and prevention</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/hiv-and-aids/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bashh" href="[bashh.org](https://www.bashh.org/resources/resources-for-patients/)" target="_blank" rel="noopener">BASHH</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/sexual-health/hiv-infection)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="erectile dysfunction impotence ED sexual performance">
+          <div>
+            <div class="condition-name">Erectile Dysfunction</div>
+            <div class="condition-desc">Inability to achieve or maintain an erection</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/erection-problems-erectile-dysfunction/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-patient" href="[patient.info](https://patient.info/mens-health/erectile-dysfunction)" target="_blank" rel="noopener">Patient.info</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="genital herpes HSV blisters cold sore genitals">
+          <div>
+            <div class="condition-name">Genital Herpes</div>
+            <div class="condition-desc">HSV infection causing recurrent genital blisters and sores</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/genital-herpes/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bashh" href="[bashh.org](https://www.bashh.org/resources/resources-for-patients/)" target="_blank" rel="noopener">BASHH</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /sexual-health -->
+
+
+    <!-- ── 16. CANCER (GP-RELEVANT) ── -->
+    <div class="cat-card open" data-cat="cancer">
+      <div class="cat-header" onclick="toggleCard(this)">
+        <span class="cat-icon">🔴</span>
+        <span class="cat-title">Cancer (Primary Care)</span>
+        <span class="cat-count" data-count>0</span>
+        <span class="cat-toggle">▼</span>
+      </div>
+      <div class="condition-list">
+
+        <div class="condition-item" data-keywords="breast cancer lump mammogram screening self-examine">
+          <div>
+            <div class="condition-name">Breast Cancer</div>
+            <div class="condition-desc">Most common cancer in women — screening and early signs</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/breast-cancer/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-macmillan" href="[macmillan.org.uk](https://www.macmillan.org.uk/cancer-information-and-support/breast-cancer)" target="_blank" rel="noopener">Macmillan</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng101/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="bowel colorectal cancer colon rectal blood stool screening">
+          <div>
+            <div class="condition-name">Bowel (Colorectal) Cancer</div>
+            <div class="condition-desc">Cancer of the colon or rectum — FIT test screening</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/bowel-cancer/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-macmillan" href="[macmillan.org.uk](https://www.macmillan.org.uk/cancer-information-and-support/bowel-cancer)" target="_blank" rel="noopener">Macmillan</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="prostate cancer PSA urinary screening men">
+          <div>
+            <div class="condition-name">Prostate Cancer</div>
+            <div class="condition-desc">Most common cancer in men — PSA testing and symptoms</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/prostate-cancer/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-macmillan" href="[macmillan.org.uk](https://www.macmillan.org.uk/cancer-information-and-support/prostate-cancer)" target="_blank" rel="noopener">Macmillan</a>
+              <a class="src-badge src-nice" href="[nice.org.uk](https://www.nice.org.uk/guidance/ng131/ifp/chapter/About-this-information)" target="_blank" rel="noopener">NICE</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="lung cancer chest cough haemoptysis smoking">
+          <div>
+            <div class="condition-name">Lung Cancer</div>
+            <div class="condition-desc">Most common cause of cancer death — haemoptysis and persistent cough</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/lung-cancer/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-macmillan" href="[macmillan.org.uk](https://www.macmillan.org.uk/cancer-information-and-support/lung-cancer)" target="_blank" rel="noopener">Macmillan</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="skin cancer melanoma BCC SCC mole sun UV">
+          <div>
+            <div class="condition-name">Skin Cancer</div>
+            <div class="condition-desc">Melanoma, BCC and SCC — ABCDE rule for mole assessment</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/skin-cancer/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-bad" href="[bad.org.uk](https://www.bad.org.uk/pils/malignant-melanoma/)" target="_blank" rel="noopener">BAD</a>
+              <a class="src-badge src-macmillan" href="[macmillan.org.uk](https://www.macmillan.org.uk/cancer-information-and-support/skin-cancer)" target="_blank" rel="noopener">Macmillan</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="condition-item" data-keywords="cervical cancer HPV screening referral abnormal smear">
+          <div>
+            <div class="condition-name">Cervical Cancer</div>
+            <div class="condition-desc">HPV-driven cancer of the cervix — prevention through screening</div>
+            <div class="source-links">
+              <a class="src-badge src-nhs" href="[nhs.uk](https://www.nhs.uk/conditions/cervical-cancer/)" target="_blank" rel="noopener">NHS</a>
+              <a class="src-badge src-macmillan" href="[macmillan.org.uk](https://www.macmillan.org.uk/cancer-information-and-support/cervical-cancer)" target="_blank" rel="noopener">Macmillan</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /cancer -->
+
+
+  </div><!-- /categories -->
+</main>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <p><strong>GP Patient Leaflets — UK Primary Care Resource</strong></p>
+  <p>Links to external resources from NHS, NICE, BAD, BHF, Diabetes UK, Mind, Versus Arthritis, Macmillan, BASHH and Patient.info.</p>
+  <p>This page does not provide medical advice. Always consult a qualified healthcare professional.</p>
+  <p style="margin-top:8px; font-size:0.75rem; opacity:0.7">
+    Key sources:
+    <a href="[nhs.uk](https://www.nhs.uk/conditions/)">NHS Conditions A–Z</a> ·
+    <a href="[nice.org.uk](https://www.nice.org.uk/guidance)">NICE Guidance</a> ·
+    <a href="[bad.org.uk](https://www.bad.org.uk/patient-information-leaflets/)">BAD PILs</a> ·
+    <a href="[patient.info](https://patient.info/)">Patient.info</a> ·
+    <a href="[mind.org.uk](https://www.mind.org.uk/information-support/)">Mind</a> ·
+    <a href="[bhf.org.uk](https://www.bhf.org.uk/informationsupport/conditions)">BHF</a> ·
+    <a href="[macmillan.org.uk](https://www.macmillan.org.uk/cancer-information-and-support)">Macmillan</a>
+  </p>
+</footer>
+
+<!-- ══════════════ JAVASCRIPT ══════════════ -->
+<script>
+  // ── Toggle card open/close ──
+  function toggleCard(header) {
+    const card = header.closest('.cat-card');
+    card.classList.toggle('open');
+  }
+
+  // ── Count visible conditions per card ──
+  function updateCounts() {
+    document.querySelectorAll('.cat-card').forEach(card => {
+      const total = card.querySelectorAll('.condition-item:not(.hidden)').length;
+      card.querySelector('[data-count]').textContent = total;
+    });
+  }
+
+  // ── Search ──
+  const searchInput = document.getElementById('search-input');
+  const countEl     = document.getElementById('search-count');
+  const noResults   = document.getElementById('no-results');
+
+  searchInput.addEventListener('input', function () {
+    const query = this.value.trim().toLowerCase();
+    let totalVisible = 0;
+
+    document.querySelectorAll('.cat-card').forEach(card => {
+      let cardHasVisible = false;
+
+      card.querySelectorAll('.condition-item').forEach(item => {
+        const name     = item.querySelector('.condition-name').textContent.toLowerCase();
+        const desc     = item.querySelector('.condition-desc')?.textContent.toLowerCase() || '';
+        const keywords = (item.dataset.keywords || '').toLowerCase();
+        const matches  = !query || name.includes(query) || desc.includes(query) || keywords.includes(query);
+
+        item.classList.toggle('hidden', !matches);
+        if (matches) { cardHasVisible = true; totalVisible++; }
+      });
+
+      card.classList.toggle('search-hidden', !cardHasVisible);
+
+      // Auto-open cards with matches when searching
+      if (query && cardHasVisible) card.classList.add('open');
+    });
+
+    // Feedback
+    if (query) {
+      countEl.textContent = totalVisible === 0
+        ? 'No conditions found.'
+        : `${totalVisible} condition${totalVisible !== 1 ? 's' : ''} found`;
+    } else {
+      countEl.textContent = '';
+    }
+
+    noResults.style.display = (query && totalVisible === 0) ? 'block' : 'none';
+
+    updateCounts();
+  });
+
+  // ── Init counts ──
+  updateCounts();
+</script>
+</body>
+</html>
